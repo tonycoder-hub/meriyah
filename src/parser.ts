@@ -8285,6 +8285,11 @@ function parseNewExpression(
 
   const expr = parsePrimaryExpression(parser, context, privateScope, BindingKind.Empty, 1, 0, inGroup, 1, tokenStart);
 
+  // `new super()` is invalid, a super call is not a MemberExpression.
+  if (expr.type === 'Super' && parser.getToken() === Token.LeftParen) {
+    throw new ParseError(tokenStart, parser.currentLocation, Errors.UnexpectedToken, 'super');
+  }
+
   context = (context | Context.DisallowIn) ^ Context.DisallowIn;
 
   // NewExpression without arguments.
